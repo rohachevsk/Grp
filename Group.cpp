@@ -10,6 +10,10 @@ public:
         name = new char[strlen(n) + 1];
         strcpy_s(name, strlen(n) + 1, n);
 	}
+    const char * getName()
+    {
+        return name;
+    }
     ~Subject()
     {
         delete[]name;
@@ -33,6 +37,15 @@ public:
             mark[i] = 0;
         }
 	}
+    
+    void listMarks()
+    {
+        for (int i = 0; i < size; ++i)
+        {
+            cout << mark[i] << " ";
+        }
+        cout << endl;
+    }
     ~Student()
     {
         delete[]name;
@@ -46,6 +59,10 @@ public:
     {
         return name;
 	}
+    void setMark(int index, int mark)
+    {
+        this->mark[index] = mark;
+    }
 };
 
 class Group
@@ -53,10 +70,9 @@ class Group
     char* name;
     Student** students;
     int countOfStudents;
-    Subject* subject;
+    Subject** subject;
     int countOfSubj;
-    int** grades;
-
+    int currentStudents;
 public:
     Group(const char* n, int countSt, int sbCount)
     {
@@ -64,14 +80,10 @@ public:
         strcpy_s(name, strlen(n) + 1, n);
         countOfStudents = countSt;
         countOfSubj = sbCount;
-        grades = new int* [countOfStudents];
-        for (int i = 0; i < countOfStudents; ++i)
-        {
-            for (int j = 0; j < countOfSubj; ++j)
-            {
-                grades[countOfStudents][countOfSubj] = 0;
-            }
-        }
+		students = new Student * [countOfStudents];
+		subject = new Subject* [countOfSubj];
+        currentStudents = 0;
+        
     }
     ~Group()
     {
@@ -79,9 +91,60 @@ public:
         delete[]students;
         delete[]subject;
     }
-   
+    void listStudents()
+    {
+        for (int i = 0; i < countOfStudents; ++i)
+        {
+            cout << students[i]->getName() << endl;
+        }
+    }
+    void listSubj()
+    {
+        for (int i = 0; i < countOfSubj; ++i)
+        {
+            cout << subject[i]->getName() << endl;
+        }
+    }
+    void addNewStudent()
+    {
+        char name[100];
+        cout << "Enter the name of student: " << endl;
+        cin >> name;
+        Student* newStudent = new Student(name, countOfSubj);
+        students[currentStudents] = newStudent;
+        currentStudents++;
+    }
+    void setAllMarks()
+    {
+        for (int i = 0; i < countOfStudents; ++i)
+        {
+            cout << "Enter marks for student" << i + 1 << ": " << endl;
+
+            for (int j = 0; j < countOfSubj; ++j)
+            {
+                int mark;
+                cout << "Enter marks for subject" <<j + 1 << ": " << endl;
+                cin >> mark;
+                students[i]->setMark(j, mark);
+            }
+        }
+    }
 };
 int main()
 {
-    std::cout << "Hello World!\n";
+    int countStudents;
+    int countSubjects;
+    char GroupName[20];
+    cout << "Enter the number of students: ";
+    cin >> countStudents;
+    cout << "Enter the number of subjects: ";
+    cin >> countSubjects;
+    cout << "Enter the name of the group: ";
+    cin >> GroupName;
+    Group obj1(GroupName, countStudents, countSubjects);
+    for (int i = 0; i < countStudents; ++i)
+    {
+        obj1.addNewStudent();
+    }
+    
 }
